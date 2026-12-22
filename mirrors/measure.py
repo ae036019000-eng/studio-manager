@@ -31,8 +31,10 @@ def measure(path,T,f35=None,dbg=None,verbose=True):
         d=(b-a)/np.linalg.norm(b-a); n=np.array([-d[1],d[0]]); n*=np.sign(n@((a+b)/2-ctr)); pts=[]
         for u in np.linspace(.08,.92,120):
             p=a+u*(b-a); s=np.arange(-35,36,1.); prof=cv2.remap(W.astype(np.float32),(p[0]+s*n[0]).astype(np.float32)[None],(p[1]+s*n[1]).astype(np.float32)[None],1)[0]
-            hi=np.median(prof[-12:]); lo=prof[25:45].min(); th=(hi+lo)/2; z=np.where(prof<th)[0]
-            if len(z) and z[-1]<69: j=z[-1]; pts.append(p+n*(s[j]+(th-prof[j])/(prof[j+1]-prof[j])))
+            hi=np.median(prof[-12:]); lo=prof[25:45].min(); th=(hi+lo)/2; up=prof>th
+            # מעבר ראשון מהמראה החוצה שנשאר בהיר 0.4 מ"מ: מתעלם מהקו המקווקו המודפס
+            z=[j for j in range(20,64) if not up[j] and up[j+1:j+5].all()]
+            if z: j=z[0]; pts.append(p+n*(s[j]+(th-prof[j])/(prof[j+1]-prof[j])))
         pts=np.array(pts); 
         for _ in range(3):
             m=pts.mean(0); vv=np.linalg.svd(pts-m)[2]; e=(pts-m)@vv[1]; pts=pts[abs(e)<max(2.5*e.std(),.3)]
