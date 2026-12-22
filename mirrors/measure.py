@@ -32,8 +32,8 @@ def measure(path,T,f35=None,dbg=None,verbose=True):
         for u in np.linspace(.08,.92,120):
             p=a+u*(b-a); s=np.arange(-35,36,1.); prof=cv2.remap(W.astype(np.float32),(p[0]+s*n[0]).astype(np.float32)[None],(p[1]+s*n[1]).astype(np.float32)[None],1)[0]
             hi=np.median(prof[-12:]); lo=prof[25:45].min(); th=(hi+lo)/2; up=prof>th
-            # מעבר ראשון מהמראה החוצה שנשאר בהיר 0.4 מ"מ: מתעלם מהקו המקווקו המודפס
-            z=[j for j in range(20,64) if not up[j] and up[j+1:j+5].all()]
+            # מתחילים מהפס הכהה של שפת הזכוכית והחוצה, כדי להתעלם מהקו המקווקו המודפס ומברק
+            z=[j for j in range(15+int(prof[15:55].argmin()),69) if not up[j] and up[j+1]]
             if z: j=z[0]; pts.append(p+n*(s[j]+(th-prof[j])/(prof[j+1]-prof[j])))
         pts=np.array(pts); 
         for _ in range(3):
